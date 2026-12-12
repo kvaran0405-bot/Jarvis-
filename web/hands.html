@@ -343,7 +343,7 @@ function layout(){
     .map(d => ({...d, btns: d.items.map((it, i) => { const a = -Math.PI / 2 + i / d.items.length * Math.PI * 2; return {x: d.cx + Math.cos(a) * d.r, y: d.cy + Math.sin(a) * d.r, r: d.r * (d.items.length > 5 ? .29 : .36), icon: it[0], label: it[1], fn: it[2], hover: 0}; })}));
   DIALS.push({cx: W / 2, cy: H > W ? H * .14 : H * .12, r: 0, title: "", btns: [{x: W / 2, y: H > W ? H * .14 : H * .12, r: Math.min(W, H) * .06, icon: "⇪", label: PHONE ? "TO LAPTOP" : "TO PHONE", fn: () => throwIt(), hover: 0}]});
 }
-const go = page => { flash("OPENING"); sfx("whoosh"); setTimeout(() => location.href = page, 350); };
+const go = page => { flash("OPENING"); sfx("whoosh"); setTimeout(() => { if (window.SOLO_HANDS && parent.soloOpen) parent.soloOpen(page); else location.href = page; }, 350); };   // solo mode: the app's own copies
 function throwIt(){
   if (flying) return; flying = performance.now(); sfx("whoosh"); buzz([20, 40, 60]); flash(PHONE ? "→ LAPTOP" : "→ PHONE");
   fetch("/api/throw", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({view: model, to: PHONE ? "laptop" : "phone"})}).catch(() => {});

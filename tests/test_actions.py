@@ -21,6 +21,7 @@ def env(monkeypatch):
     monkeypatch.setattr(settings, "autonomy", "approve")
     monkeypatch.setattr(settings, "whatsapp_enabled", True)
     monkeypatch.setattr(settings, "owner_whatsapp", "2348000000000")
+    monkeypatch.setattr(settings, "quiet_hours", "")   # awake: approvals go out now (asleep they wait)
     sent = []
     monkeypatch.setattr(ch, "send_whatsapp", lambda phone, text: sent.append((phone, text)))
     ctx = ToolContext(store, bus, settings, engine, "HERALD")

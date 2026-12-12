@@ -111,6 +111,7 @@ h2 span{color:var(--c2);letter-spacing:.1em}
   <button id="labBtn">🌐 HOLO LAB</button>
   <button id="holoBtn">🧪 HOLO SIMS</button>
   <button id="guestBtn">🎭 GUEST</button>
+  <button id="handsBtn">🖐 HOLO HANDS</button>
   <button id="trailerBtn">🎬 SHOW OFF</button>
 </div>
 <div class="cards"><div><small>NEXT</small><b id="cNext">—</b></div><div><small>TASKS</small><b id="cTasks">—</b></div><div><small>TO SYNC</small><b id="cSync">0</b></div></div>
@@ -773,6 +774,33 @@ async function showDay(){
   await showRoute({name: "YOUR DAY"}, line, `${r.steps !== "unknown" ? Number(r.steps).toLocaleString() + " steps · " : ""}${r.km_moved} km` + (r.places_in_order.length ? ` · ${r.places_in_order.join(" → ")}` : ""), true);
 }
 $("#dayBtn").onclick = showDay;
+// Holo Hands with the laptop away: fetch the newest page from GitHub and run it right here. Its scripts load from
+// jsDelivr (which serves GitHub files as real scripts); the camera and hand tracking all run on the phone.
+const HANDS_SRC = "https://raw.githubusercontent.com/kvaran0405-bot/Jarvis-/" + (PACK.branch || "ccr-b1820a97-njfthb") + "/web/hands.html";
+const HANDS_BASE = "https://cdn.jsdelivr.net/gh/kvaran0405-bot/Jarvis-@" + (PACK.branch || "ccr-b1820a97-njfthb") + "/web/";
+async function openHands(){
+  setState("OPENING HOLO HANDS…");
+  let html = "";
+  try { const r = await net(HANDS_SRC + "?t=" + Math.floor(Date.now() / 300000)); if (r.status === 200 && r.text.includes("HOLO HANDS")) html = r.text; } catch {}
+  try { if (html) localStorage.setItem("soloHands", html); else html = localStorage.getItem("soloHands") || ""; } catch {}
+  if (!html){ setState("TAP TO TALK"); speak("JARVIS", "I can't reach Holo Hands without internet, Sir. Try again once you have signal."); return; }
+  const back = '<script>window.SOLO_HANDS=1;document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll(".top a").forEach(a=>{a.href="#";a.onclick=e=>{e.preventDefault();parent.closeHands&&parent.closeHands();};}));<\/script>';
+  html = html.replace(/<head>/i, '<head><base href="' + HANDS_BASE + '">' + back);
+  try { N?.keepAwake?.(true); } catch {}
+  closeHands();
+  const f = document.createElement("iframe");
+  f.id = "handsFrame"; f.allow = "camera *; microphone *; autoplay *; fullscreen *";
+  f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#000";
+  f.srcdoc = html; document.body.appendChild(f);
+  setState("TAP TO TALK");
+}
+window.soloOpen = page => {   // links inside Holo Hands: the pages built into the app
+  const built = ["holo.html", "simulate3d.html", "trailer.html"];
+  if (!built.includes(page)){ closeHands(); speak("JARVIS", "That one needs the laptop, Sir."); return; }
+  location.href = (page === "trailer.html" && N?.localPage?.("trailer.html")) || "file:///android_asset/" + page;
+};
+window.closeHands = () => { const f = document.getElementById("handsFrame"); if (f){ f.remove(); try { N?.keepAwake?.(false); } catch {} } };
+$("#handsBtn").onclick = openHands;
 $("#trailerBtn").onclick = () => { location.href = (N?.localPage?.("trailer.html") || "file:///android_asset/trailer.html") + "?autoplay=1"; };
 $("#labBtn").onclick = () => { location.href = "file:///android_asset/holo.html"; };
 

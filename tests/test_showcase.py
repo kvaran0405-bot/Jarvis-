@@ -28,3 +28,13 @@ def test_fits_phone_and_laptop():
 
 def test_training_mission():
     assert 'id: "showcase"' in (ROOT / "web/tutorial.js").read_text(encoding="utf-8")
+
+
+def test_holo_hands_in_solo_mode():
+    solo = (ROOT / "android/app/src/main/assets/solo.html").read_text(encoding="utf-8")
+    assert 'id="handsBtn"' in solo and "async function openHands(" in solo
+    assert "raw.githubusercontent.com" in solo and "cdn.jsdelivr.net/gh/" in solo   # newest page, scripts as real JS
+    assert 'f.allow = "camera *' in solo and "f.srcdoc = html" in solo              # camera works inside the frame
+    assert "window.closeHands" in solo and "window.soloOpen" in solo
+    hands = (ROOT / "web/hands.html").read_text(encoding="utf-8")
+    assert "HOLO HANDS" in hands and "parent.soloOpen" in hands
